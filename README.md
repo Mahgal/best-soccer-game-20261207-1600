@@ -12,17 +12,19 @@ games two at a time).
 A complete, original 2 v 2 arcade soccer game that plays offline in a
 desktop browser from its own files. Top-down pitch, two goals, two teams
 (blue: you + one AI mate; red: two AI), a ball with real push-and-shoot
-physics, passing, sprinting with a stamina meter, a scoreboard and a
-90-second clock — and a match that can end: the whistle blows at 0:00,
-full time shows the result, R starts a rematch.
+physics, passing, sprinting with a stamina meter (a bar floats over your
+striker as well as the HUD meter), a scoreboard and a 90-second clock —
+and a match that can end two ways: the whistle blows at 0:00, or the
+first side to three goals takes it on the spot, no kickoff after the
+deciding goal. Full time shows the result, R starts a rematch, P pauses.
 
 ## Play
 
 Open `game/index.html` in a desktop browser (or serve `game/` statically,
 e.g. `node serve.ts`). Move with WASD / arrow keys, shoot with Space or a
 mouse click toward the goal when you are near the ball, pass to your mate
-with F, sprint with Shift while stamina lasts. Red chases, defends and
-shoots back; your mate supports upfield and takes your passes.
+with F, sprint with Shift while stamina lasts, pause with P. Red chases,
+defends and shoots back; your mate supports upfield and takes your passes.
 
 ## Why it plays well
 
@@ -32,6 +34,10 @@ shoots back; your mate supports upfield and takes your passes.
   recovery — so pressing has a price.
 - Every goal gets a banner, a whistle blip and confetti; the clock always
   ends the match, and the result stands at full time.
+- First to three is a live target, not a formality: at 2–2 the next goal
+  ends it, so the endgame is a shootout, not a wait for the whistle.
+- Pause is a real pause (P), not a frozen frame: the clock, the ball and
+  the AI all stop, and a rematch (R) always starts running again.
 
 ## Hand in
 

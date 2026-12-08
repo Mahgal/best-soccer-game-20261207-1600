@@ -2,11 +2,14 @@
 // Canvas primitives only: no images, no network, no outside assets.
 // Blue (you + an AI mate) attacks the right goal; red (two AI) attacks
 // the left. Ninety seconds on the clock, then the whistle: the match ends
-// and the result stands. Sprinting costs stamina; F passes to your mate.
+// and the result stands — unless a side reaches three goals first, which
+// ends the match on the spot. Sprinting costs stamina; F passes to your
+// mate; P pauses the match.
 
 export const W = 960;
 export const H = 600;
 export const MATCH_SECONDS = 90;
+export const WIN_GOALS = 3; // first side to three goals takes the match
 
 // Pitch furniture, measured from the canvas edges.
 const GOAL_HALF = 72; // goal-mouth half-height, centred on midfield height
@@ -71,6 +74,7 @@ export function createMatch() {
     bannerUntil: 0,
     time: 0, // ms since the page loaded; drives banner expiry
     paused: false, // screenshot presets freeze the world
+    userPaused: false, // P key: a real pause, with its own overlay
     ball: { x: W / 2, y: H / 2, vx: 0, vy: 0, trail: [] },
     you: makePlayer('blue', W / 2 - 130, H / 2, { speed: 3.4, you: true }),
     mate: makePlayer('blue', W / 2 - 260, H / 2 - 130, { speed: 3.0, ai: true }),
@@ -104,6 +108,8 @@ export function startMatch(m) {
   m.result = '';
   m.banner = '';
   m.confetti = [];
+  m.paused = false; // a rematch always starts running, never paused
+  m.userPaused = false;
   kickoffSpots(m, true);
 }
 
@@ -125,15 +131,28 @@ function burstConfetti(m, x, y, color) {
   }
 }
 
+// Pause and resume, only while a match is running. Frozen screenshot
+// presets are not a pause: they never set userPaused, so the overlay
+// below never appears on a capture.
+export function togglePause(m) {
+  if (m.phase !== 'play') return;
+  m.paused = !m.paused;
+  m.userPaused = m.paused;
+}
+
 function scoreGoal(m, team) {
   if (team === 'blue') m.blue += 1; else m.red += 1;
+  const won = (team === 'blue' ? m.blue : m.red) >= WIN_GOALS;
   m.phase = 'goal';
-  showBanner(m, team === 'blue' ? 'GOAL! Blue scores!' : 'GOAL! Red scores!');
+  showBanner(m, won
+    ? (team === 'blue' ? 'GOAL! Blue reaches three — match over!' : 'GOAL! Red reaches three — match over!')
+    : (team === 'blue' ? 'GOAL! Blue scores!' : 'GOAL! Red scores!'));
   burstConfetti(m, team === 'blue' ? W - TOUCH_INSET : TOUCH_INSET, H / 2,
     team === 'blue' ? '#7db8ff' : '#ff9a9a');
   beep(team === 'blue' ? 660 : 330, 320);
   setTimeout(() => {
     if (m.phase !== 'goal') return;
+    if (won) { fullTime(m); return; } // first to three: no kickoff
     kickoffSpots(m, team === 'red');
     m.phase = 'play';
   }, 1400);
@@ -361,6 +380,13 @@ function drawPlayer(ctx, man) {
   if (man.you) {
     ctx.beginPath(); ctx.arc(man.x, man.y, MAN_R - 5, 0, Math.PI * 2);
     ctx.fillStyle = '#fff'; ctx.fill();
+    // Stamina bar over your head: green while fresh, red when spent.
+    const bw = 30;
+    ctx.fillStyle = 'rgba(0,0,0,.45)';
+    ctx.fillRect(man.x - bw / 2, man.y - MAN_R - 12, bw, 5);
+    ctx.fillStyle = man.stamina > 25 ? '#7dff8a' : '#ff5b5b';
+    ctx.fillRect(man.x - bw / 2 + 1, man.y - MAN_R - 11,
+      (bw - 2) * Math.max(0, man.stamina) / 100, 3);
   }
   // Shirt number and role tag under each player.
   ctx.fillStyle = '#fff';
@@ -403,6 +429,19 @@ export function render(m, ctx) {
   for (const man of allPlayers(m)) drawPlayer(ctx, man);
   drawBall(ctx, m.ball);
   drawConfetti(ctx, m);
+  // Pause overlay: only for a real P-key pause, never for a frozen
+  // screenshot preset (those set paused without userPaused).
+  if (m.userPaused && m.phase === 'play') {
+    ctx.fillStyle = 'rgba(0,0,0,.55)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 44px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('PAUSED', W / 2, H / 2 - 14);
+    ctx.font = '18px system-ui, sans-serif';
+    ctx.fillText('Press P to resume', W / 2, H / 2 + 28);
+  }
   // Aim hint: a faint dashed line from the ball toward the mouse while
   // the player is close enough to shoot.
   if (m.phase === 'play' && dist(m.you.x, m.you.y, m.ball.x, m.ball.y) < MAN_R + BALL_R + 34) {

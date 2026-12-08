@@ -2,7 +2,7 @@
 // names one (kickoff, play, goal, win). Presets pin the clock and the
 // players so a capture shows the match at its best, every time.
 
-import { createMatch, startMatch, step, render, clockText, shoot, passBall, W, H } from './game.js';
+import { createMatch, startMatch, step, render, clockText, shoot, passBall, togglePause, W, H } from './game.js';
 
 const canvas = document.getElementById('pitch');
 const ctx = canvas.getContext('2d');
@@ -64,6 +64,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (k === 'f' && m.phase === 'play') { passBall(m, m.you); return; }
+  if (k === 'p' && m.phase === 'play') { togglePause(m); return; }
   m.keys.add(k);
 });
 window.addEventListener('keyup', (e) => m.keys.delete(e.key.toLowerCase()));
@@ -126,7 +127,7 @@ if (shot) {
   showOverlay(
     'Khaan Strikers',
     '2 v 2 arcade soccer. You are the blue striker with the white band.',
-    'Move: WASD / arrow keys &nbsp;·&nbsp; Shoot: Space or click toward the goal &nbsp;·&nbsp; Pass: F &nbsp;·&nbsp; Sprint: Shift<br>First to the final whistle wins. 90-second match.',
+    'Move: WASD / arrow keys &nbsp;·&nbsp; Shoot: Space or click toward the goal &nbsp;·&nbsp; Pass: F &nbsp;·&nbsp; Sprint: Shift &nbsp;·&nbsp; Pause: P<br>First to three goals — or the final whistle — wins. 90-second match.',
     'Kick off',
   );
   render(m, ctx);
