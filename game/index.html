@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khaan Strikers — Arcade Soccer</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<noscript><p style="padding:12px">Khaan Strikers needs JavaScript to play.</p></noscript>
+<div id="wrap">
+  <header>
+    <h1>Khaan Strikers</h1>
+    <div id="hud">
+      <span id="score" class="score">BLUE 0 – 0 RED</span>
+      <span class="hudlabel">Clock</span>
+      <span id="clock">01:30</span>
+      <span class="hudlabel">Stamina</span>
+      <span id="stamina"><span id="stamina-fill"></span></span>
+      <button id="restart" type="button">Restart match</button>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="pitch" width="960" height="600"></canvas>
+    <div id="overlay">
+      <h2 id="ovtitle">Khaan Strikers</h2>
+      <p id="ovtext">2 v 2 arcade soccer. You are the blue striker with the white band.</p>
+      <p id="ovhelp">Move: WASD / arrow keys &nbsp;·&nbsp; Shoot: Space or click toward the goal<br>
+      First to the final whistle wins. 90-second match.</p>
+      <button id="start" type="button">Kick off</button>
+    </div>
+    <div id="banner"></div>
+  </div>
+  <p id="hint">Chase the ball, push it with your player, and press Space near the ball to shoot at the red goal (right). F passes to your mate, Shift sprints while stamina lasts. Red defends the right goal and attacks yours (left). R restarts the match.</p>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
